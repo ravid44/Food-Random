@@ -1,0 +1,33 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    background-image: url("../images/asian-style-food-bowls-with-chopsticks-copy-space-writing-text.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: 90vw;
+    height: 70vh;
+    position: relative;
+   
+}
+
+.myText h1{
+   position: absolute;
+   top: 25rem;
+   left: 40rem; 
+   color: white;
+   font-family: sans-serif;
+   font-size: 3rem;
+   cursor: pointer;
+   /*
+   background-color: rgb(144, 227, 227);
+   padding: 30px;
+   */
+}
+
+
+

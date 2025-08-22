@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Selection App</title>
+  <link rel="stylesheet" href="../css/home.css">
+  <link rel="stylesheet" href="../css/food.css">
+  <style>
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HOME -->
+  <main id="homeSection">
+    <section id="foodClick" class="myText">
+      <h1>What Is Your Favorite Foods?</h1>
+    </section>
+  </main>
+
+  <!-- FOOD PAGES -->
+  <div id="foodPages"></div>
+
+  <!-- SCORE -->
+  <main id="scoreSection" class="hidden">
+    <section class="headerText">
+      <h2>Your inner foods offspring score is...</h2>
+    </section>
+    <section class="textReciept">
+      <div class="percentText">
+        <h3 id="foodPercent">0%</h3><br>
+        <h4 id="userFavo" style="text-align:center;font-size:3rem;text-transform:uppercase;"></h4>
+      </div>
+      <p style="text-align:center; font-size: 2rem;margin-bottom: 3remq;">Thank you!!</p>
+      <div class="myButton"><button id="goHome">Go Home</button></div>
+    </section>
+  </main>
+
+  <script>
+    const foodLists = [
+      [
+        { name: "BIBIMBAP", src: "../images/Bibimbap.jpg", type: "korean" },
+        { name: "FRIED CHICKEN", src: "../images/Fried Chicken.jpg", type: "korean" },
+        { name: "CHICKEN RAMEN", src: "../images/chicken ramen.jpg", type: "korean" }
+      ],
+      [
+        { name: "FRIED FISH", src: "../images/fried fish.jpg", type: "khmer food" },
+        { name: "KHMER LOBSTER", src: "../images/khmer lobster.jpg", type: "khmer food" },
+        { name: "BITTER MELON", src: "../images/Bitter Melon.jpg", type: "khmer food" },
+        { name: "AMOK", src: "../images/amok.jpg", type: "khmer food" }
+      ]
+    ];
+
+    const home = document.querySelector("#homeSection"),
+      score = document.querySelector("#scoreSection"),
+      pages = document.querySelector("#foodPages"),
+      percentEl = document.querySelector("#foodPercent"),
+      userFavo = document.querySelector("#userFavo");
+
+    let foodTypeCount = {}, total = 0, lastType = "";
+
+    // Utility: pick 2 different random items
+    function pickTwo(list) {
+      let i = Math.floor(Math.random() * list.length);
+      let j;
+      do { j = Math.floor(Math.random() * list.length); } while (j === i);
+      return [list[i], list[j]];
+    }
+
+    // Create pages and store randomizers
+    const pageRandomizers = [];
+    console.log(pageRandomizers);
+    
+    foodLists.forEach(list => {
+      const page = document.createElement("main");
+      page.className = "hidden foodPage";
+      page.innerHTML = `
+        <section><div class="foodText"><h1>What Is Your Favorite Foods?</h1></div></section>
+        <section class="myFoodMenu">
+          <div class="imageOne"><img><div class="menuText"><h3></h3></div></div>
+          <div class="imageTwo"><img><div class="menuText2"><h3></h3></div></div>
+        </section>`;
+      pages.appendChild(page);
+
+      const [img1, text1] = [page.querySelector(".imageOne img"), page.querySelector(".imageOne h3")];
+      const [img2, text2] = [page.querySelector(".imageTwo img"), page.querySelector(".imageTwo h3")];
+
+      function randomize() {
+        const [f1, f2] = pickTwo(list);
+        img1.src = f1.src; 
+        text1.textContent = f1.name; 
+        text1.dataset.type = f1.type;
+        
+        img2.src = f2.src; 
+        text2.textContent = f2.name; 
+        text2.dataset.type = f2.type;
+      }
+      randomize();
+      pageRandomizers.push(randomize);
+
+      [img1, text1, img2, text2].forEach(el => {
+        el.onclick = () => {
+          const type = el.dataset.type || (el.tagName === "IMG" ? el.nextElementSibling.querySelector("h3").dataset.type : "");
+          total++; lastType = type;
+          foodTypeCount[type] = (foodTypeCount[type] || 0) + 1;
+          page.classList.add("hidden");
+
+          // Show next page or score
+          const allPages = pages.querySelectorAll(".foodPage");
+          const idx = Array.from(allPages).indexOf(page);
+          if (allPages[idx + 1]) {
+            allPages[idx + 1].classList.remove("hidden");
+          } else {
+            showScore();
+          }
+        };
+      });
+    });
+
+    function showScore() {
+      percentEl.textContent = ((foodTypeCount[lastType] / total) * 100 || 0).toFixed(0) + "%";
+      userFavo.textContent = lastType;
+      score.classList.remove("hidden");
+    }
+
+    // Start quiz
+    document.querySelector("#foodClick").onclick = () => {
+      foodTypeCount = {}; total = 0; lastType = "";
+
+      // hide all pages first
+      pages.querySelectorAll(".foodPage").forEach(p => p.classList.add("hidden"));
+
+      // reshuffle all foods
+      pageRandomizers.forEach(fn => fn());
+
+      home.classList.add("hidden");
+      pages.querySelector(".foodPage").classList.remove("hidden");
+    };
+
+    // Go home
+    document.querySelector("#goHome").onclick = () => {
+      score.classList.add("hidden");
+      home.classList.remove("hidden");
+
+      // hide all pages
+      pages.querySelectorAll(".foodPage").forEach(p => p.classList.add("hidden"));
+
+      // reshuffle foods for next quiz
+      pageRandomizers.forEach(fn => fn());
+    };
+  </script>
+
+</body>
+
+</html>
